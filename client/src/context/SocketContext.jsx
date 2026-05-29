@@ -19,7 +19,7 @@ export const SocketProvider = ({ children }) => {
     }
 
     // Connect to Backend Socket Server
-    const socketUrl = 'http://localhost:5000';
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
     const newSocket = io(socketUrl, {
       transports: ['websocket'],
       autoConnect: true
