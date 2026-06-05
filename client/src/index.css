@@ -5,7 +5,10 @@
 @layer base {
   body {
     @apply transition-colors duration-300 ease-in-out antialiased;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Montserrat', 'Inter', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif font-medium tracking-wide text-royal-500 dark:text-slate-100;
   }
 }
 

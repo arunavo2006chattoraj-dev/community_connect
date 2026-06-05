@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
-import { BookOpen, Trophy, Landmark, Award, Calendar, Sparkles, MapPin, PlusCircle, CheckCircle, Shield } from 'lucide-react';
+import { BookOpen, Trophy, Landmark, Award, CheckCircle, Shield } from 'lucide-react';
 
 export const VolunteerOpportunitiesPage = ({ focusMode = 'opportunities' }) => {
   const { user, getAuthHeaders, apiBaseUrl } = useAuth();
@@ -106,14 +106,14 @@ export const VolunteerOpportunitiesPage = ({ focusMode = 'opportunities' }) => {
   const getUrgencyBadge = (urgency) => {
     if (urgency === 'Today Only') {
       return (
-        <Badge type="danger" className="shadow-neon-rose animate-pulse">
+        <Badge type="danger" className="animate-pulse">
           🔥 Today Only
         </Badge>
       );
     }
     if (urgency === 'Urgent') {
       return (
-        <Badge type="warning" className="shadow-neon-emerald animate-pulse">
+        <Badge type="warning" className="animate-pulse">
           ⚡ Urgent
         </Badge>
       );
@@ -134,141 +134,162 @@ export const VolunteerOpportunitiesPage = ({ focusMode = 'opportunities' }) => {
 
   return (
     <div className="flex flex-col gap-6 text-left w-full">
-      {/* HUD title */}
-      <div className="flex flex-col gap-1">
+      {/* HUD Title */}
+      <div className="flex flex-col gap-1 border-b border-slate-100 dark:border-slate-900 pb-4">
         <h2 className="text-2xl font-black text-slate-800 dark:text-white leading-tight">
-          District Volunteer Matchmaker
+          {focusMode === 'opportunities' ? 'District Volunteer Matchmaker' : 'Municipal Civic Leaderboard'}
         </h2>
         <p className="text-xs font-semibold text-slate-400">
-          Apply to critical tasks, earn digital plaques, and grow your ranking on the civic leadership leaderboard.
+          {focusMode === 'opportunities' 
+            ? 'Apply to critical tasks, earn digital plaques, and help NGOs resolve neighborhood demands.' 
+            : 'Track the top volunteer citizens, log hours, and build reputation standings within the district.'}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Left Columns: Opportunities List */}
-        <div className="lg:col-span-2 flex flex-col gap-6">
-          <Card className="border border-white/40 dark:border-slate-800/60 p-5 flex flex-col gap-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-900 pb-3">
-              <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-brand-500" />
-                Active Volunteer Opportunities
-              </h3>
-            </div>
+      {/* Conditional Layouts based on active view */}
+      <div className="w-full">
+        {focusMode === 'opportunities' ? (
+          /* "Browse Gigs" View */
+          <div className="flex flex-col gap-6">
+            <Card className="border border-white/40 dark:border-slate-800/60 p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-900 pb-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5 font-sans">
+                  <BookOpen className="w-4 h-4 text-brand-500" />
+                  Active Volunteer Opportunities
+                </h3>
+              </div>
 
-            {/* Opportunities List Feed */}
-            <div className="flex flex-col gap-4">
-              {events.length === 0 ? (
-                <div className="text-center py-12 text-xs text-slate-400 font-semibold">
-                  No active volunteer opportunities available at the moment.
-                </div>
-              ) : (
-                events.map(event => (
-                  <Card
-                    key={event._id}
-                    className="p-5 border border-white/30 dark:border-slate-800/50 flex flex-col sm:flex-row gap-5"
-                    hoverable
-                  >
-                    {/* Flyer Graphic */}
-                    <div className="w-full sm:w-32 h-24 rounded-xl overflow-hidden bg-gradient-to-tr from-brand-600/10 to-indigo-500/10 border border-brand-500/20 shrink-0 relative flex items-center justify-center text-brand-500">
-                      <Landmark className="w-8 h-8" />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 flex flex-col gap-2 justify-between">
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <h4 className="text-xs font-black text-slate-800 dark:text-white line-clamp-1">
-                            {event.title}
-                          </h4>
-                          {getUrgencyBadge(event.urgency)}
-                        </div>
-                        <p className="text-[10px] text-slate-400 font-bold uppercase truncate">
-                          NGO: {event.ngoName} • Required: {event.requiredSkills.join(', ')}
-                        </p>
-                        <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
-                          {event.description}
-                        </p>
-                      </div>
-
-                      {/* Info and button */}
-                      <div className="flex items-center justify-between border-t border-slate-100/50 dark:border-slate-900/50 pt-3 mt-1 flex-wrap gap-2 text-[10px] font-bold text-slate-400">
-                        <div className="flex flex-col gap-0.5 text-left">
-                          <div>📅 {event.dateTime}</div>
-                          <div>📍 {event.location}</div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] uppercase font-black text-slate-400">
-                            {event.joinedCount || 0}/{event.volunteerCountNeeded} joined
-                          </span>
-                          
-                          {isAlreadyApplied(event._id) ? (
-                            <div className="px-3.5 py-2 text-[9px] font-black uppercase text-emerald-500 border border-emerald-500/20 bg-emerald-500/10 rounded-xl flex items-center gap-1">
-                              <CheckCircle className="w-3.5 h-3.5" /> Applied
-                            </div>
-                          ) : (
-                            <Button
-                              onClick={() => handleApply(event._id)}
-                              className="py-2 text-[9px] font-black uppercase tracking-wider"
-                              variant={appliedSuccessId === event._id ? 'success' : 'primary'}
-                            >
-                              {appliedSuccessId === event._id ? 'Joining...' : 'Apply Instantly'}
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                ))
-              )}
-            </div>
-          </Card>
-        </div>
-
-        {/* Right Column: Leaderboard HUD */}
-        <div className="flex flex-col gap-6">
-          <Card className="border border-white/40 dark:border-slate-800/60 p-5 flex flex-col gap-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-900 pb-3">
-              <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
-                <Trophy className="w-4 h-4 text-amber-500" />
-                Municipal Leaderboard
-              </h3>
-            </div>
-
-            {/* Leaderboard list */}
-            <div className="flex flex-col gap-3">
-              {leaderboard.length === 0 ? (
-                <div className="text-center py-8 text-xs text-slate-400 font-semibold">
-                  Pending ranks calculation...
-                </div>
-              ) : (
-                leaderboard.map((item, idx) => (
-                  <div key={item._id} className="flex items-center justify-between p-2.5 rounded-xl border border-white/30 dark:border-slate-800/50 bg-white/20 dark:bg-slate-900/10 text-xs">
-                    <div className="flex items-center gap-3">
-                      <span className="text-base font-black w-6 text-center">{getRankBadge(idx)}</span>
-                      <div className="flex flex-col text-left">
-                        <span className="font-extrabold text-slate-800 dark:text-slate-200">{item.name}</span>
-                        <span className="text-[9px] text-slate-400 font-bold uppercase">Reputation: {item.reputationScore} pt</span>
-                      </div>
-                    </div>
-                    <span className="font-black text-brand-500">{item.volunteerHours} Hrs</span>
+              {/* Opportunities List Feed */}
+              <div className="flex flex-col gap-4">
+                {events.length === 0 ? (
+                  <div className="text-center py-12 text-xs text-slate-400 font-semibold">
+                    No active volunteer opportunities available at the moment.
                   </div>
-                ))
-              )}
-            </div>
-          </Card>
+                ) : (
+                  events.map(event => (
+                    <Card
+                      key={event._id}
+                      className="p-5 border border-white/30 dark:border-slate-800/50 flex flex-col sm:flex-row gap-5 rounded-none"
+                      hoverable
+                    >
+                      {/* Flyer Graphic */}
+                      <div className="w-full sm:w-32 h-24 rounded-none bg-brand-500/10 border border-brand-500/20 shrink-0 relative flex items-center justify-center text-brand-500">
+                        <Landmark className="w-8 h-8" />
+                      </div>
 
-          {/* Leaderboard achievement tip */}
-          <Card className="border border-brand-500/20 bg-brand-500/5 p-4 text-left flex flex-col gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5 text-brand-500" />
-              Community Rewards HUD
-            </span>
-            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 font-semibold">
-              Top volunteers receive municipal civic commendations monthly. Join High Priority tasks to earn double reputation multiplier boosts!
-            </p>
-          </Card>
-        </div>
+                      {/* Content */}
+                      <div className="flex-1 flex flex-col gap-2 justify-between">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <h4 className="text-xs font-black text-slate-800 dark:text-white line-clamp-1">
+                              {event.title}
+                            </h4>
+                            {getUrgencyBadge(event.urgency)}
+                          </div>
+                          <p className="text-[10px] text-slate-400 font-bold uppercase truncate">
+                            NGO: {event.ngoName} • Required: {event.requiredSkills.join(', ')}
+                          </p>
+                          <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2 mt-1">
+                            {event.description}
+                          </p>
+                        </div>
+
+                        {/* Info and button */}
+                        <div className="flex items-center justify-between border-t border-slate-100/50 dark:border-slate-900/50 pt-3 mt-1 flex-wrap gap-2 text-[10px] font-bold text-slate-400">
+                          <div className="flex flex-col gap-0.5 text-left font-semibold">
+                            <div>📅 {event.dateTime}</div>
+                            <div>📍 {event.location}</div>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <span className="text-[9px] uppercase font-black text-slate-400">
+                              {event.joinedCount || 0}/{event.volunteerCountNeeded} joined
+                            </span>
+                            
+                            {isAlreadyApplied(event._id) ? (
+                              <div className="px-4 py-2 text-[9px] font-black uppercase text-emerald-500 border border-emerald-500/20 bg-emerald-500/10 rounded-none flex items-center gap-1">
+                                <CheckCircle className="w-3.5 h-3.5" /> Applied
+                              </div>
+                            ) : (
+                              <Button
+                                onClick={() => handleApply(event._id)}
+                                className="py-2.5 px-4 text-[9px] font-black uppercase tracking-wider rounded-none"
+                                variant={appliedSuccessId === event._id ? 'success' : 'primary'}
+                              >
+                                {appliedSuccessId === event._id ? 'Joining...' : 'Apply Instantly'}
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </Card>
+                  ))
+                )}
+              </div>
+            </Card>
+          </div>
+        ) : (
+          /* "Civic Leaderboard" View */
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            {/* Leaderboard Rankings */}
+            <div className="lg:col-span-2 flex flex-col gap-6">
+              <Card className="border border-white/40 dark:border-slate-800/60 p-5 flex flex-col gap-4">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-900 pb-3">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5 font-sans">
+                    <Trophy className="w-4 h-4 text-amber-500" />
+                    District Ranks Standings
+                  </h3>
+                </div>
+
+                {/* Leaderboard list */}
+                <div className="flex flex-col gap-3">
+                  {leaderboard.length === 0 ? (
+                    <div className="text-center py-8 text-xs text-slate-400 font-semibold">
+                      Pending ranks calculation...
+                    </div>
+                  ) : (
+                    [...leaderboard]
+                      .sort((a, b) => {
+                        const hoursA = parseFloat(a.volunteerHours) || 0;
+                        const hoursB = parseFloat(b.volunteerHours) || 0;
+                        if (hoursB !== hoursA) {
+                          return hoursB - hoursA;
+                        }
+                        const repA = parseFloat(a.reputationScore) || 0;
+                        const repB = parseFloat(b.reputationScore) || 0;
+                        return repB - repA;
+                      })
+                      .map((item, idx) => (
+                        <div key={item._id} className="flex items-center justify-between p-3.5 rounded-none border border-white/30 dark:border-slate-800/50 bg-white/20 dark:bg-slate-900/10 text-xs">
+                          <div className="flex items-center gap-3">
+                            <span className="text-base font-black w-6 text-center">{getRankBadge(idx)}</span>
+                            <div className="flex flex-col text-left">
+                              <span className="font-black text-slate-800 dark:text-slate-200">{item.name}</span>
+                              <span className="text-[9px] text-slate-400 font-bold uppercase">Reputation: {item.reputationScore} pt</span>
+                            </div>
+                          </div>
+                          <span className="font-black text-brand-500">{item.volunteerHours} Hrs Logged</span>
+                        </div>
+                      ))
+                  )}
+                </div>
+              </Card>
+            </div>
+
+            {/* Achievement Tip Widget */}
+            <div className="flex flex-col gap-6">
+              <Card className="border border-brand-500/20 bg-brand-500/5 p-5 text-left flex flex-col gap-3 rounded-none">
+                <span className="text-[10px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400 flex items-center gap-1">
+                  <Shield className="w-3.5 h-3.5 text-brand-500" />
+                  Civic Leaderboard Rules
+                </span>
+                <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400 font-semibold">
+                  Top volunteers receive municipal civic commendations monthly. Join High Priority tasks to earn double reputation multiplier boosts! Ranks recalculate in real-time as volunteer hours are approved.
+                </p>
+              </Card>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

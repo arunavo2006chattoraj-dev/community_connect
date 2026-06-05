@@ -228,15 +228,26 @@ export const VolunteerDashboard = ({ apiBaseUrl, getAuthHeaders, onViewChange })
                   No active rankings. Be the first to log hours!
                 </div>
               ) : (
-                leaderboard.map((item, idx) => (
-                  <div key={item._id} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100/50 dark:border-slate-900/50 last:border-b-0">
-                    <div className="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300">
-                      <span className="w-5 text-center font-black">{getRankEmoji(idx)}</span>
-                      <span className="truncate max-w-[120px]">{item.name}</span>
+                [...leaderboard]
+                  .sort((a, b) => {
+                    const hoursA = parseFloat(a.volunteerHours) || 0;
+                    const hoursB = parseFloat(b.volunteerHours) || 0;
+                    if (hoursB !== hoursA) {
+                      return hoursB - hoursA;
+                    }
+                    const repA = parseFloat(a.reputationScore) || 0;
+                    const repB = parseFloat(b.reputationScore) || 0;
+                    return repB - repA;
+                  })
+                  .map((item, idx) => (
+                    <div key={item._id} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-100/50 dark:border-slate-900/50 last:border-b-0">
+                      <div className="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-300">
+                        <span className="w-5 text-center font-black">{getRankEmoji(idx)}</span>
+                        <span className="truncate max-w-[120px]">{item.name}</span>
+                      </div>
+                      <span className="font-extrabold text-brand-500">{item.volunteerHours} hrs</span>
                     </div>
-                    <span className="font-extrabold text-brand-500">{item.volunteerHours} hrs</span>
-                  </div>
-                ))
+                  ))
               )}
             </div>
           </Card>

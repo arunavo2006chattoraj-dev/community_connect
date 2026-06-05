@@ -16,13 +16,77 @@ import { SkillExchangePage } from '../SkillExchange/SkillExchangeList';
 import { VolunteerOpportunitiesPage } from '../VolunteerMatch/VolunteerList';
 import { VolunteerCertificate } from '../VolunteerMatch/VolunteerCertificate';
 import { NotificationsPage } from '../NotificationsPage';
+import { ProfilePage } from '../ProfilePage';
 
 export const DashboardIndex = () => {
   const { user, loading, getAuthHeaders, apiBaseUrl } = useAuth();
   
+  const getInitialView = (pathname, role) => {
+    switch (pathname) {
+      case '/issues':
+        return role === 'Government' ? 'all-reports' : 'reports';
+      case '/skills':
+        return 'swaps';
+      case '/volunteers':
+        if (role === 'Government') return 'dashboard';
+        if (role === 'NGO') return 'create-event';
+        return 'opportunities';
+      case '/notifications':
+        return 'notifications';
+      case '/profile':
+        return 'profile';
+      case '/dashboard':
+      default:
+        return 'dashboard';
+    }
+  };
+
+  const getPathForView = (viewId) => {
+    switch (viewId) {
+      case 'reports':
+      case 'all-reports':
+      case 'heatmap':
+        return '/issues';
+      case 'swaps':
+        return '/skills';
+      case 'opportunities':
+      case 'volunteering':
+      case 'create-event':
+      case 'applicants':
+      case 'certificates':
+        return '/volunteers';
+      case 'notifications':
+        return '/notifications';
+      case 'profile':
+        return '/profile';
+      case 'dashboard':
+      default:
+        return '/dashboard';
+    }
+  };
+
   const [currentView, setCurrentView] = useState('dashboard');
   const [selectedCertificateId, setSelectedCertificateId] = useState(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Sync state with URL pathname on load or change
+  useEffect(() => {
+    if (!user) return;
+    const view = getInitialView(window.location.pathname, user.role);
+    setCurrentView(view);
+  }, [user]);
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      if (!user) return;
+      const view = getInitialView(window.location.pathname, user.role);
+      setCurrentView(view);
+    };
+    window.addEventListener('popstate', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+    };
+  }, [user]);
 
   // Sync title with active workspace view
   useEffect(() => {
@@ -49,6 +113,12 @@ export const DashboardIndex = () => {
     }
     setCurrentView(viewId);
     setMobileSidebarOpen(false); // Close mobile drawer
+    
+    // Push history state to sync URL
+    const targetPath = getPathForView(viewId);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
   };
 
   // Render workspace content based on active view state
@@ -119,6 +189,12 @@ export const DashboardIndex = () => {
       case 'achievements':
         return <CitizenDashboard apiBaseUrl={apiBaseUrl} getAuthHeaders={getAuthHeaders} />;
 
+      case 'notifications':
+        return <NotificationsPage />;
+
+      case 'profile':
+        return <ProfilePage />;
+
       default:
         return <div className="py-12 text-slate-400 font-semibold">Under Construction: {currentView}</div>;
     }
@@ -127,7 +203,7 @@ export const DashboardIndex = () => {
   return (
     <div className="min-h-screen bg-white dark:bg-black flex flex-col transition-colors duration-300">
       {/* Top Navbar */}
-      <Navbar onToggleMobileSidebar={toggleMobileSidebar} currentPath="/dashboard" />
+      <Navbar onToggleMobileSidebar={toggleMobileSidebar} currentPath={window.location.pathname} />
 
       {/* Main Layout Container */}
       <div className="flex flex-1 relative">

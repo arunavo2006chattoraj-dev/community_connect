@@ -87,11 +87,25 @@ class LocalJSONCollection {
     const item = data[idx];
     let updatedItem = { ...item };
 
-    // Support nested operators like $push and $pull
+    // Support nested operators like $inc, $push and $pull
+    if (update.$inc) {
+      for (let key in update.$inc) {
+        const val = parseFloat(update.$inc[key]) || 0;
+        updatedItem[key] = (parseFloat(updatedItem[key]) || 0) + val;
+      }
+    }
+
     if (update.$push) {
       for (let key in update.$push) {
         if (!updatedItem[key]) updatedItem[key] = [];
-        updatedItem[key].push(update.$push[key]);
+        const pushVal = update.$push[key];
+        if (pushVal && typeof pushVal === 'object' && '$each' in pushVal) {
+          if (Array.isArray(pushVal.$each)) {
+            updatedItem[key].push(...pushVal.$each);
+          }
+        } else {
+          updatedItem[key].push(pushVal);
+        }
       }
     }
 
@@ -107,6 +121,7 @@ class LocalJSONCollection {
     const directUpdates = { ...update };
     delete directUpdates.$push;
     delete directUpdates.$pull;
+    delete directUpdates.$inc;
 
     updatedItem = {
       ...updatedItem,
